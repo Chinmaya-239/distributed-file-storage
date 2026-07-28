@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
+import software.amazon.awssdk.services.dynamodb.DynamoDbClientBuilder;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
@@ -19,11 +20,6 @@ public class DynamoDbConfig {
     @Value("${aws.region:us-east-1}")
     private String region;
 
-    /**
-     * Optional override so this can point at DynamoDB Local for
-     * development (e.g. http://localhost:8000). Leave unset to use
-     * real AWS DynamoDB.
-     */
     @Value("${dfs.dynamodb.endpoint:#{null}}")
     private String endpointOverride;
 
@@ -32,7 +28,7 @@ public class DynamoDbConfig {
 
     @Bean
     public DynamoDbClient dynamoDbClient() {
-        DynamoDbClient.Builder builder = DynamoDbClient.builder()
+        DynamoDbClientBuilder builder = DynamoDbClient.builder()
                 .region(Region.of(region))
                 .credentialsProvider(DefaultCredentialsProvider.create());
 

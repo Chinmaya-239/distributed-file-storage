@@ -28,15 +28,14 @@ dfs:
   # losing one bucket/region still leaves the other replicas readable.
   nodes:
     - id: node-1
-      bucket: dfs-storage-node-1
+      bucket: dfs-storage-node-1-chinmaya239
       region: us-east-1
     - id: node-2
-      bucket: dfs-storage-node-2
-      region: us-west-2
+      bucket: dfs-storage-node-2-chinmaya239
+      region: us-east-1
     - id: node-3
-      bucket: dfs-storage-node-3
-      region: eu-west-1
-
+      bucket: dfs-storage-node-3-chinmaya239
+      region: us-east-1
   jwt:
     secret: ${JWT_SECRET:change-this-to-a-long-random-string-in-production}
     expiration-ms: 3600000
