@@ -1,0 +1,53 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: distributed-file-storage
+  servlet:
+    multipart:
+      max-file-size: 512MB
+      max-request-size: 512MB
+
+aws:
+  region: us-east-1
+
+dfs:
+  dynamodb:
+    table-name: file_metadata
+    # Point at DynamoDB Local for development, e.g. http://localhost:8000
+    # Leave blank/unset to use real AWS DynamoDB.
+    endpoint: ${DYNAMODB_ENDPOINT:}
+
+  chunk-size-bytes: 5242880       # 5 MB per chunk
+  replication-factor: 2           # each chunk written to 2 nodes
+  health-check-interval-ms: 600000 # reconcile every 10 minutes
+
+  # Each "node" below is one S3 bucket. Using distinct buckets/regions
+  # is what makes this genuinely fault-tolerant rather than simulated -
+  # losing one bucket/region still leaves the other replicas readable.
+  nodes:
+    - id: node-1
+      bucket: dfs-storage-node-1
+      region: us-east-1
+    - id: node-2
+      bucket: dfs-storage-node-2
+      region: us-west-2
+    - id: node-3
+      bucket: dfs-storage-node-3
+      region: eu-west-1
+
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-long-random-string-in-production}
+    expiration-ms: 3600000
+
+  auth:
+    username: ${DFS_ADMIN_USER:admin}
+    # bcrypt hash of the default password "admin123" - CHANGE THIS.
+    # Generate a new one with: new BCryptPasswordEncoder().encode("yourpassword")
+    password-hash: ${DFS_ADMIN_PASSWORD_HASH:$2b$10$KgT1n6EscXDAGTyy51qQ2Oxzk.q6w60V8s2Z3JJmTCXt0HwZ85nO6}
+
+logging:
+  level:
+    com.dfs.storage: INFO
+    software.amazon.awssdk: WARN
